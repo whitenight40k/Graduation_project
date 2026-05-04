@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+   <head>
+      <meta charset="utf-8">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge">
+      <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+      <meta name="description" content="">
+      <meta name="author" content="">
+      <link rel="icon" type="image/png" href="img/logo-icon.png">
+      <title>基于深度学习的电影推荐系统</title>
+
+      <link rel="stylesheet" type="text/css" href="{{ url_for('static',filename='vendor/slick/slick.min.css') }}"/>
+      <link rel="stylesheet" type="text/css" href="{{ url_for('static',filename='vendor/slick/slick-theme.min.css') }}"/>
+      <link href="{{ url_for('static',filename='vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet" type="text/css">
+      <link href="{{ url_for('static',filename='css/osahan.min.css') }}" rel="stylesheet">
+   </head>
+   <body id="page-top">
+
+      <div id="wrapper">
+
+         <ul class="navbar-nav sidebar sidebar-dark accordion" id="accordionSidebar">
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+               <div class="sidebar-brand-icon">
+                  <img src="img/logo-icon.png" alt="">
+               </div>
+               <div class="sidebar-brand-text mx-3"><img src="img/logo.png" alt=""></div>
+            </a>
+            <li class="nav-item active">
+               <a class="nav-link" href="{{ url_for('index') }}">
+               <i class="fas fa-fw fa-film"></i>
+               <span>首页</span></a>
+            </li>
+            <li class="nav-item">
+               <a class="nav-link" href="{{ url_for('data_list') }}">
+               <i class="fas fa-fw fa-glass-cheers"></i>
+               <span>电影展示</span></a>
+            </li>
+            <li class="nav-item">
+               <a class="nav-link" href="{{ url_for('collect_list') }}">
+               <i class="fas fa-fw fa-users"></i>
+               <span>收藏列表</span></a>
+            </li>
+            <li class="nav-item">
+               <a class="nav-link" href="sports.html">
+               <i class="fas fa-fw fa-futbol"></i>
+               <span>Sports</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+
+            <div class="sidebar-heading">数据可视化</div>
+            <li class="nav-item">
+               <a class="nav-link" href="{{ url_for('ksh1') }}">
+               <i class="fas fa-fw fa-fire"></i>
+               <span>电影发布趋势</span></a>
+            </li>
+
+             <li class="nav-item">
+               <a class="nav-link" href="{{ url_for('ksh2') }}">
+               <i class="fas fa-fw fa-fire"></i>
+               <span>各国电影平均得分排行</span></a>
+            </li>
+
+             <li class="nav-item">
+               <a class="nav-link" href="{{ url_for('ksh3') }}">
+               <i class="fas fa-fw fa-fire"></i>
+               <span>不同类型电影分布</span></a>
+            </li>
+
+             <li class="nav-item">
+               <a class="nav-link" href="{{ url_for('ksh4') }}">
+               <i class="fas fa-fw fa-fire"></i>
+               <span>评分与评论数关系</span></a>
+            </li>
+
+             <li class="nav-item">
+               <a class="nav-link" href="{{ url_for('ksh5') }}">
+               <i class="fas fa-fw fa-fire"></i>
+               <span>逐年电影评分第一</span></a>
+            </li>
+
+             <li class="nav-item">
+               <a class="nav-link" href="{{ url_for('ksh6') }}">
+               <i class="fas fa-fw fa-fire"></i>
+               <span>演员出演次数Top10</span></a>
+            </li>
+
+            <li class="nav-item">
+               <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePages" aria-expanded="true" aria-controls="collapsePages">
+               <i class="fas fa-fw fa-clone"></i>
+               <span>Extra Pages</span>
+               </a>
+               <div id="collapsePages" class="collapse" aria-labelledby="headingPages" data-parent="#accordionSidebar">
+                  <div class="bg-white py-2 collapse-inner rounded">
+                     <h6 class="collapse-header">Login Screens:</h6>
+                     <a class="collapse-item" href="login.html">Login</a>
+                     <a class="collapse-item" href="register.html">Register</a>
+                     <a class="collapse-item" href="forgot-password.html">Forgot Password</a>
+                     <div class="collapse-divider"></div>
+                     <h6 class="collapse-header">Other Pages:</h6>
+                     <a class="collapse-item" href="404.html">404 Page</a>
+                     <a class="collapse-item" href="blank.html">Blank Page</a>
+                  </div>
+               </div>
+            </li>
+         </ul>
+
+         <div id="content-wrapper" class="d-flex flex-column">
+
+            <div id="content">
+
+               <nav class="navbar navbar-expand navbar-dark topbar mb-4 pl-0 static-top shadow">
+                  <ul class="navbar-nav ml-auto">
+                     <li class="nav-item dropdown no-arrow">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <span class="mr-2 d-none d-lg-inline text-gray-600 small">Askbootstrap</span>
+                        <img class="img-profile rounded-circle" src="img/s4.png">
+                        </a>
+                        <!-- Dropdown - User Information -->
+                        <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                           <a class="dropdown-item" href="profile.html">
+                           <i class="fas fa-user-circle fa-sm fa-fw mr-2 text-gray-400"></i>
+                           Profile
+                           </a>
+                           <a class="dropdown-item" href="profile.html">
+                           <i class="fas fa-heart fa-sm fa-fw mr-2 text-gray-400"></i>
+                           Watchlist
+                           </a>
+                           <a class="dropdown-item" href="profile.html">
+                           <i class="fas fa-list-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                           Your Lists
+                           </a>
+                           <a class="dropdown-item" href="profile.html">
+                           <i class="fas fa-cog fa-sm fa-fw mr-2 text-gray-400"></i>
+                           Account Settings
+                           </a>
+                           <div class="dropdown-divider"></div>
+                           <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                           <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                           Logout
+                           </a>
+                        </div>
+                     </li>
+                  </ul>
+               </nav>
+                {% block content %}
+
+                {% endblock %}
+            </div>
+
+            <footer class="sticky-footer bg-white">
+               <div class="container my-auto">
+                  <div class="copyright text-center my-auto">
+                     <span>2026毕业设计 | <a href="#" title="电影推荐系统">电影推荐系统</a></span>
+                  </div>
+               </div>
+            </footer>
+            <!-- End of Footer -->
+         </div>
+         <!-- End of Content Wrapper -->
+      </div>
+      <!-- End of Page Wrapper -->
+      <!-- Scroll to Top Button-->
+      <a class="scroll-to-top rounded" href="#page-top">
+      <i class="fas fa-angle-up"></i>
+      </a>
+      <!-- Logout Modal-->
+      <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+         <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+               <div class="modal-header">
+                  <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                  <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">×</span>
+                  </button>
+               </div>
+               <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+               <div class="modal-footer">
+                  <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                  <a class="btn btn-primary" href="login.html">Logout</a>
+               </div>
+            </div>
+         </div>
+      </div>
+      <script src="{{ url_for('static',filename='vendor/jquery/jquery.min.js') }}"></script>
+      <script src="{{ url_for('static',filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+      <script src="{{ url_for('static',filename='vendor/jquery-easing/jquery.easing.min.js') }}"></script>
+      <script type="text/javascript" src="{{ url_for('static',filename='vendor/slick/slick.min.js') }}"></script>
+      <script src="{{ url_for('static',filename='js/osahan.min.js') }}"></script>
+   </body>
+</html>

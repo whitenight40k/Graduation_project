@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+                <div class="card-header py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0 fw-bold">
+                            <i class="bi bi-diagram-3-fill me-2"></i>电影类型数量分布
+                        </h4>
+                    </div>
+                </div>
+                <div class="card-body pt-0 px-4 pb-4 bg-light">
+                    <div id="typeChart" style="width: 100%; height: 650px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static',filename='assets/js/echarts.min.js') }}"></script>
+<script>
+var chartDom = document.getElementById('typeChart');
+var myChart = echarts.init(chartDom);
+
+// 明亮且区分度高的调色板
+var colorList = [
+    '#FF6B6B','#FFA94D','#FFD93D','#6BCB77','#4D96FF','#845EC2','#FF77FF','#FF9F1C',
+    '#2EC4B6','#E71D36','#FFACAC','#00C9A7','#FF8F66','#C34A36','#FFCE00','#00B0FF',
+    '#A52A2A','#7CFC00','#DC143C','#20B2AA'
+];
+
+var data_list = [];
+for (var i = 0; i < {{ name_list|length }}; i++) {
+    data_list.push({
+        name: {{ name_list|tojson }}[i],
+        value: {{ value_list|tojson }}[i],
+        itemStyle: { color: colorList[i % colorList.length] }
+    });
+}
+
+var option = {
+    backgroundColor: 'transparent',
+    tooltip: {
+        formatter: function(params) {
+            return params.name + '<br/>数量: ' + params.value + '<br/>占比: ' + (params.value / {{ value_list|sum }} * 100).toFixed(1) + '%';
+        },
+        backgroundColor: 'rgba(0,0,0,0.75)',
+        textStyle: { color: '#fff', fontSize: 13 }
+    },
+    series: [{
+        type: 'treemap',
+        data: data_list,
+        label: {
+            show: true,
+            formatter: '{b}',
+            color: '#111827',
+            fontSize: 14
+        },
+        upperLabel: { show: false },
+        roam: false,
+        nodeClick: false,
+        breadcrumb: { show: false }
+    }]
+};
+
+myChart.setOption(option);
+</script>
+{% endblock %}

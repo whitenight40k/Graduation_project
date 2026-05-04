@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+/* 分页整体容器 */
+.pagination-custom {
+    display: flex;
+    justify-content: center;
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+
+.pagination-custom li {
+    margin: 0 4px;
+}
+
+.pagination-custom li a {
+    display: block;
+    padding: 8px 14px;
+    border-radius: 6px;
+    background-color: #f0f2f5;
+    color: #333;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.pagination-custom li a:hover {
+    background-color: #007bff;
+    color: #fff;
+}
+
+.pagination-custom li.active a {
+    background-color: #007bff;
+    color: #fff;
+    font-weight: 600;
+}
+
+.pagination-custom li.disabled a {
+    background-color: #e9ecef;
+    color: #6c757d;
+    pointer-events: none;
+    cursor: default;
+}
+
+.movie-poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;  /* 保持 2:3 比例 */
+    object-fit: cover;     /* 保持比例裁剪 */
+    border-radius: 8px 8px 0 0;
+}
+</style>
+
+<div class="container-fluid" style="max-width: 1600px;">
+    <h2 class="mb-4 text-center">电影数据列表</h2>
+    <!-- 电影卡片列表 -->
+    <div class="row g-4">
+        {% for movie in result %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-4">
+            <div class="card h-100 fa-file-movie-card shadow-sm">
+                <a href="{{ url_for('detail',id=movie[1]) }}">
+                {% if movie[6] %}
+                    <img src="{{ movie[6] }}" class="movie-poster" alt="{{ movie[2] }}">
+                {% else %}
+                    <img src="{{ url_for('static', filename='img/default.jpg') }}" class="movie-poster" alt="{{ movie[2] }}">
+                {% endif %}
+                </a>
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title mb-2">{{ movie[2] }}
+                        <small class="text-muted">({{ movie[3] }})</small>
+                    </h5>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary rounded-pill">{{ movie[9]|truncate(15) }}</span>
+                        <span class="text-warning fw-bold">* {{ movie[4] }}</span>
+                    </div>
+                    <p class="card-text mb-1"><small class="text-muted">主演：{{ movie[7]|truncate(20) }}</small></p>
+                    <p class="card-text mb-1"><small class="text-muted">地区：{{ movie[8] }}</small></p>
+                    <p class="card-text mb-2"><small>评论：{{ movie[10] }}条</small></p>
+                    {% if movie[11] %}
+                        <div class="mt-auto p-2 bg-light rounded">
+                            <small class="text-muted">"{{ movie[11]|truncate(50) }}"</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">没有找到匹配的电影</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 分页 -->
+    {% if total_pages > 1 %}
+    <ul class="pagination-custom">
+        <!-- 上一页 -->
+        <li class="{% if current_page == 1 %}disabled{% endif %}">
+            <a href="{{ url_for('data_list', page=prev_page, search=search) }}">《</a>
+        </li>
+
+        <!-- 首页 + ... -->
+        {% if current_page > 3 %}
+        <li>
+            <a href="{{ url_for('data_list', page=1, search=search) }}">1</a>
+        </li>
+        <li class="disabled"><a href="#">...</a></li>
+        {% endif %}
+
+        <!-- 中间页码 -->
+        {% for page_num in range(
+            1 if current_page-2 < 1 else current_page-2,
+            total_pages+1 if current_page+2 > total_pages else current_page+3
+        ) %}
+        <li class="{% if page_num == current_page %}active{% endif %}">
+            <a href="{{ url_for('data_list', page=page_num, search=search) }}">{{ page_num }}</a>
+        </li>
+        {% endfor %}
+
+        <!-- ... + 末页 -->
+        {% if current_page < total_pages - 2 %}
+        <li class="disabled"><a href="#">...</a></li>
+        <li>
+            <a href="{{ url_for('data_list', page=total_pages, search=search) }}">{{ total_pages }}</a>
+        </li>
+        {% endif %}
+
+        <!-- 下一页 -->
+        <li class="{% if current_page == total_pages %}disabled{% endif %}">
+            <a href="{{ url_for('data_list', page=next_page, search=search) }}">》</a>
+        </li>
+    </ul>
+    {% endif %}
+</div>
+{% endblock %}

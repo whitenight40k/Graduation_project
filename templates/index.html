@@ -1,0 +1,267 @@
+{% extends 'base.html'%}
+{% block content %}
+<style>
+
+/* ===== 页面整体 ===== */
+.container-fluid {
+    padding: 20px;
+    background: #f5f7fb;
+}
+
+/* ===== 轮播图（重点优化🔥） ===== */
+.osahan-slider {
+    width: 100%;
+    height: 550px;
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+
+.osahan-slider-item {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+/* 图片填充方式（关键） */
+.osahan-slider-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;   /* 填满容器（会轻微裁剪） */
+    border-radius: 18px;
+    transition: all 0.6s ease;
+}
+
+/* 动效 */
+.osahan-slider-item img:hover {
+    transform: scale(1.05);
+}
+
+/* 渐变遮罩 */
+.osahan-slider-item::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 40%;
+    background: linear-gradient(to top, rgba(0,0,0,0.35), transparent);
+    border-radius: 18px;
+}
+
+
+/* ===== 标题栏 ===== */
+h1.h5 {
+    font-weight: 600;
+    border-left: 4px solid #4e73df;
+    padding-left: 10px;
+}
+
+/* ===== 卡片统一风格 ===== */
+.m-card, .e-card {
+    border-radius: 16px;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    background: #fff;
+}
+
+/* hover 动效（加分🔥） */
+.m-card:hover, .e-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+
+/* ===== 顶部统计卡片 ===== */
+.m-card-cover {
+    height: 110px;
+    background: linear-gradient(135deg, #4e73df, #1cc88a);
+}
+
+/* 数值展示 */
+.love-box {
+    min-width: 75px;
+    border-radius: 12px;
+    backdrop-filter: blur(6px);
+}
+
+.love-box h6 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* 卡片文字 */
+.card-title {
+    font-weight: 600;
+}
+
+.card-text small {
+    font-size: 12px;
+}
+
+/* 图标间距 */
+.text-danger i {
+    margin-right: 5px;
+}
+
+/* ===== Events 卡片 ===== */
+.e-card img {
+    height: 150px;
+    object-fit: cover;
+}
+
+/* 日期块 */
+.e-card .bg-white {
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    border-radius: 10px;
+}
+
+/* 事件标题 */
+.e-card .card-text.text-gray-900 {
+    font-weight: 500;
+}
+
+/* ===== 间距优化 ===== */
+.row {
+    margin-top: 10px;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+    .osahan-slider {
+        border-radius: 12px;
+    }
+
+    .osahan-slider-item img {
+        border-radius: 12px;
+    }
+
+    .m-card-cover {
+        height: 90px;
+    }
+
+    .e-card img {
+        height: 120px;
+    }
+}
+/* ===== 电影卡片专用（关键🔥） ===== */
+.movie-card .m-card-cover {
+    height: 360px;   /* 固定高度 */
+    aspect-ratio: 2 / 3;  /* 电影海报标准比例 */
+}
+
+.movie-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;   /* 裁剪填满 */
+}
+</style>
+	<div class="container-fluid">
+                  <div class="osahan-slider">#轮播图部分
+                     <div class="osahan-slider-item"><img src="{{ url_for('static', filename='img/slider1.jpg') }}" class="img-fluid rounded" alt="..."></div>
+                     <div class="osahan-slider-item"><img src="{{ url_for('static', filename='img/slider2.jpg') }}" class="img-fluid rounded" alt="..."></div>
+                     <div class="osahan-slider-item"><img src="{{ url_for('static', filename='img/slider3.jpg') }}" class="img-fluid rounded" alt="..."></div>
+                  </div>
+                  <div class="d-sm-flex align-items-center justify-content-between mt-4 mb-3">
+                     <h1 class="h5 mb-0 text-gray-900">系统相关信息</h1>
+                  </div>
+                  <div class="row">
+                     <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card m-card shadow border-0">
+                           <a href="movies-detail.html">
+                              <div class="m-card-cover">
+                                 <div class="position-absolute bg-white shadow-sm rounded text-center p-2 m-2 love-box">
+                                    <h6 class="text-gray-900 mb-0 font-weight-bold">
+                                        <i class="fas fa-heart text-danger"></i>{{ total_movies }}</h6>
+                                 </div>
+                              </div>
+                              <div class="card-body p-3">
+                                 <h5 class="card-title text-gray-900 mb-1">电影数量</h5>
+                                 <p class="card-text"><small class="text-muted"></small> <small class="text-danger"><i class="fas fa-calendar-alt fa-sm text-gray-400"></i> 总数量</small> </p>
+                              </div>
+                           </a>
+                        </div>
+                     </div>
+                      <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card m-card shadow border-0">
+                           <a href="movies-detail.html">
+                              <div class="m-card-cover">
+                                 <div class="position-absolute bg-white shadow-sm rounded text-center p-2 m-2 love-box">
+                                    <h6 class="text-gray-900 mb-0 font-weight-bold">
+                                        <i class="fas fa-heart text-danger"></i>{{ most_frequent_actors}}</h6>
+                                 </div>
+                              </div>
+                              <div class="card-body p-3">
+                                 <h5 class="card-title text-gray-900 mb-1">最活跃的演员</h5>
+                                 <p class="card-text"><small class="text-muted"></small> <small class="text-danger"><i class="fas fa-calendar-alt fa-sm text-gray-400"></i> 出演次数最多</small> </p>
+                              </div>
+                           </a>
+                        </div>
+                     </div>
+                     <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card m-card shadow border-0">
+                           <a href="movies-detail.html">
+                              <div class="m-card-cover">
+                                 <div class="position-absolute bg-white shadow-sm rounded text-center p-2 m-2 love-box">
+                                    <h6 class="text-gray-900 mb-0 font-weight-bold">
+                                        <i class="fas fa-heart text-danger"></i>{{ most_frequent_country }}</h6>
+                                 </div>
+                              </div>
+                              <div class="card-body p-3">
+                                 <h5 class="card-title text-gray-900 mb-1">最多产的国家</h5>
+                                 <p class="card-text"><small class="text-muted"></small> <small class="text-danger"><i class="fas fa-calendar-alt fa-sm text-gray-400"></i> 发布电影最多</small> </p>
+                              </div>
+                           </a>
+                        </div>
+                     </div>
+                      <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card m-card shadow border-0">
+                           <a href="movies-detail.html">
+                              <div class="m-card-cover">
+                                 <div class="position-absolute bg-white shadow-sm rounded text-center p-2 m-2 love-box">
+                                    <h6 class="text-gray-900 mb-0 font-weight-bold">
+                                        <i class="fas fa-heart text-danger"></i>{{ most_frequent_genre }}</h6>
+                                 </div>
+                              </div>
+                              <div class="card-body p-3">
+                                 <h5 class="card-title text-gray-900 mb-1">最受欢迎的电影类型</h5>
+                                 <p class="card-text"><small class="text-muted"></small> <small class="text-danger"><i class="fas fa-calendar-alt fa-sm text-gray-400"></i> 该类型电影数量最多</small> </p>
+                              </div>
+                           </a>
+                        </div>
+                     </div>
+                  </div>
+
+
+                  <div class="d-sm-flex align-items-center justify-content-between mt-1 mb-3">
+                     <h1 class="h5 mb-0 text-gray-900">电影展示</h1>
+                  </div>
+
+                  <div class="row">
+                        {% for movie in random_movies %}
+                            <div class="col-xl-3 col-md-6 mb-4">
+                                <div class ="card movie-card shadow">
+                                    <div class="m-card-cover">
+                                       {% if movie[2] %}
+    <img src="{{ movie[2] }}" class="movie-poster">
+{% else %}
+    <img src="{{ url_for('static', filename='img/default.jpg') }}" class="movie-poster">
+{% endif %}
+                                    </div>
+                                    <div class="movie-card-body">
+                                    <h5 class="movie-title">{{ movie[1] }}</h5>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted"><i class="fas fa-star text-warning"></i>
+                                                {{ movie[3] }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                      {% endfor %}
+                        </div>
+                  </div>
+                <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+                <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick.min.js"></script>
+                <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+{% endblock %}

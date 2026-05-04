@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+                <div class="card-header py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0 fw-bold">
+                            <i class="bi bi-graph-up-arrow me-2"></i>电影评分与评论人数关系分析
+                        </h4>
+                    </div>
+                </div>
+                <div class="card-body pt-0 px-4 pb-4 bg-light">
+                    <div id="scatterChart" style="width: 100%; height: 650px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='assets/js/echarts.min.js') }}"></script>
+<script>
+var chartDom = document.getElementById('scatterChart');
+var myChart = echarts.init(chartDom);
+
+var option = {
+    backgroundColor: 'transparent',
+    tooltip: {
+        trigger: 'item',
+        formatter: function(params) {
+            return `电影数据<br/>评分: ${params.value[0]}<br/>评论人数: ${params.value[1]}`;
+        },
+        backgroundColor: 'rgba(0,0,0,0.75)',
+        textStyle: { color: '#fff', fontSize: 13 }
+    },
+    xAxis: {
+        name: '评分',
+        type: 'value',
+        axisLine: { lineStyle: { color: '#3b82f6', width: 2 } },
+        axisLabel: { color: '#111827', fontSize: 13 },
+        splitLine: { lineStyle: { color: 'rgba(59,130,246,0.15)', type: 'dashed' } }
+    },
+    yAxis: {
+        name: '评论人数',
+        type: 'value',
+        axisLine: { lineStyle: { color: '#3b82f6', width: 2 } },
+        axisLabel: { color: '#111827', fontSize: 13 },
+        splitLine: { lineStyle: { color: 'rgba(59,130,246,0.15)', type: 'dashed' } }
+    },
+    series: [{
+        name: '评分-评论数',
+        type: 'scatter',
+        data: {{ data_list|tojson }},
+        symbolSize: function(val) {
+            // 对数缩放 + 限制大小
+            return Math.min(25, Math.max(6, Math.log(val[1]+1)*4));
+        },
+        itemStyle: {
+            color: 'rgba(59,130,246,0.7)',
+            borderColor: '#fff',
+            borderWidth: 0.8
+        }
+    }],
+    dataZoom: [
+        { type: 'inside', xAxisIndex: 0, start: 0, end: 100 },
+        { type: 'inside', yAxisIndex: 0, start: 0, end: 100 }
+    ]
+};
+
+myChart.setOption(option);
+</script>
+{% endblock %}

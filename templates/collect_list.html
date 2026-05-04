@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+
+{% block content %}
+	<div class="container-fluid py-5 px-4" style="max-width: 1600px;">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h1 class="fw-bold text-primary mb-0 display-5">我的收藏</h1>
+                        <p class="text-muted fs-5">共收藏了 <span class="fw-bold text-dark">{{ data|length }}</span> 部电影</p>
+                    </div>
+                    <a href="{{ url_for('data_list') }}" class="btn btn-outline-primary btn-lg rounded-pill">
+                        <i class="bi bi-arrow-left me-2"></i>返回浏览
+                    </a>
+                </div>
+                <hr class="mt-2 border-primary opacity-25">
+            </div>
+        </div>
+     {% if data %}
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
+            {% for movie in data %}
+            <div class="col">
+                <div class="card h-100 border-0  shadow-lg movie-card">
+                    <a href="{{ url_for('detail',id=movie[0]) }}">
+                        <img src="{{ movie[2] }}"
+                             referrerpolicy="no-referrer"
+                             class="card-img-top poster-image"
+                             alt="{{ movie[1] }}"
+                             onerror="this.src='https://via.placeholder.com/300*450?text=海报加载失败'">
+                        <div class="poster-overlay d-flex align-items-end p-3">
+                            <span class="badge bg-warning text-dark fs-6 fw-normal">
+                                <i class="bi bi-star-fill me-1"></i>查看详情
+                            </span>
+                        </div>
+                    </a>
+                    <div class="card-body pb-2 px-3">
+                        <h5 class="card-title mb-0 text-truncate fw-semibold fs-5">
+                            <a href="/detail?id={{ movie[0] }}"
+                            class="text-decoration-none text-dark hover-primary">{{ movie[1] }}</a>
+                        </h5>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pt-0 px-3 pb-3">
+                        <button class="btn btn-sm btn-danger w-100 rounded-pill remove-collect py-2"
+                                data-movie_id="{{ movie[0] }}">
+                            <i class="bi bi-heart-fill me-1"></i>取消收藏
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+         {% else %}
+            <div class="row">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm bg-light">
+                        <div class="card-body text-center py-5">
+                            <div class="empty-state-icon mb-4">
+                                <i class="bi bi-heart text-primary" style="font-size: 4rem;"></i>
+                            </div>
+                            <h3 class="text-dark mb-3">暂无收藏的电影</h3>
+                            <p class="text-muted fs-5 mb-4">您还没有收藏任何电影，快去发现您喜欢的电影喵！</p>
+                            <a href="{{ url_for('data_list')}}" class="btn btn-primary btn-lg rounded-pill px-4">
+                                <i class="bi bi-film me-2"></i>浏览电影库
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+     {% endif %}
+    </div>
+    <script src="{{ url_for('static',filename='vendor/jquery/jquery.min.js') }}"></script>
+    <script>
+        $(document).ready(function (){
+            //取消收藏功能
+            $('.remove-collect').click(function (e){
+                e.preventDefault();
+                e.stopPropagation();
+                const movie_id = $(this).data('movie_id');
+                const card = $(this).closest('.col');
+                const button = $(this);
+
+                //显示加载状态
+                button.html('<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>处理中');
+                button.prop('disabled', true);
+
+                $.ajax({
+                    url: '/collect_movie',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({movie_id:movie_id}),
+                    success: function (response){
+                       if (response.status === "removed"){
+                            //添加消失动画
+                            card.addClass('animate__animated animate__fadeOut');
+                            setTimeout(function (){
+                                card.remove();
+                                //更新收藏计数
+                                const count = $('.movie-card').length;
+                                $('p.text-muted').html(`共收藏了 <span class="fw-bold text-dark">${count}</span>部电影`);
+
+                                //如果全部删除，显示空状态
+                                if(count === 0){
+                                    location.reload();
+                                }
+                            },300);
+                        }else if(response.error){
+                            button.html('<i class="bi bi-heart-fill me-1"></i>取消收藏');
+                            button.prop('disabled',false);
+                            alert('操作失败:' + response.error);
+                        }
+                    },
+                    error: function (xhr){
+                        button.html('<i class="bi bi-heart-fill me-1"></i>取消收藏');
+                        button.prop('disabled',false);
+                        alert('请求失败:' + xhr.responseJSON?.error || '服务器错误');
+                    }
+                    });
+                });
+            });
+    </script>
+
+    <style>
+    /* ===== 背景整体 ===== */
+body {
+    background: linear-gradient(180deg, #0f172a, #1e293b);
+    color: #e5e7eb;
+}
+
+/* ===== 标题区域 ===== */
+h1 {
+    letter-spacing: 1px;
+}
+
+p.text-muted {
+    color: #9ca3af !important;
+}
+
+/* ===== 卡片整体 ===== */
+.movie-card {
+    background: rgba(17, 24, 39, 0.85);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: all 0.35s ease;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+/* 悬浮效果 */
+.movie-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+}
+
+/* ===== 海报图片 ===== */
+.poster-image {
+    height: 300px;
+    object-fit: cover;
+    transition: all 0.4s ease;
+}
+
+.movie-card:hover .poster-image {
+    transform: scale(1.08);
+    filter: brightness(1.1);
+}
+
+/* ===== 海报遮罩 ===== */
+.poster-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+    opacity: 0;
+    transition: 0.3s;
+}
+
+.movie-card:hover .poster-overlay {
+    opacity: 1;
+}
+
+/* 查看详情按钮 */
+.poster-overlay span {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: 0.3s;
+}
+
+.movie-card:hover .poster-overlay span {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ===== 电影标题 ===== */
+.card-title a {
+    color: #e5e7eb;
+    transition: 0.2s;
+}
+
+.card-title a:hover {
+    color: #60a5fa;
+}
+
+/* ===== 按钮 ===== */
+.remove-collect {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border: none;
+    transition: all 0.25s ease;
+}
+
+.remove-collect:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(239,68,68,0.4);
+}
+
+/* 加载状态 */
+.remove-collect:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* ===== 空状态 ===== */
+.card.bg-light {
+    background: rgba(255,255,255,0.05) !important;
+    backdrop-filter: blur(10px);
+}
+
+.empty-state-icon i {
+    color: #60a5fa;
+    animation: pulse 1.5s infinite;
+}
+
+/* 动画 */
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 0.7; }
+    50% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.7; }
+}
+
+/* ===== 分割线 ===== */
+hr {
+    border-color: rgba(255,255,255,0.08);
+}
+
+/* ===== 滚动优化 ===== */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+}
+    </style>
+{% endblock %}
